@@ -1,6 +1,6 @@
 """Checks chosen after the score of companion_stop.py. They decide nothing.
 
-checks.py clall.txt [dealt | own | lead | power | moved | events | settings | twice]   without a part, all of them
+checks.py clall.txt [dealt | own | lead | power | moved | events | settings | twice | holes]   without a part, all of them
 """
 import contextlib
 import io
@@ -481,12 +481,27 @@ def twice(clicks):
             print(f"  {a} and {b[-1]}: {count.max()} at {lag[count.argmax()]:+.1f} s")
 
 
+def holes(clicks, groups, tables):
+    print("could a companion's stop be a hole in the marking? a whale that surfaced needs time to go up and come back")
+    seen = {}
+    for d in MEASURED:
+        for g, t in zip(groups[d], tables[d]):
+            for (*_, ok), (_, j) in zip(find(g, t, TRUE[len(g.tags)]), permutations(range(len(g.tags)), 2)):
+                w, (when, z) = g.whale[j], clicks[g.tags[j]]
+                for k in np.flatnonzero(g.useful[j])[ok[0]]:
+                    back = z[np.searchsorted(when, w.start[k + 1])]
+                    seen[g.tags[j], k] = w.start[k + 1] - w.end[k] - (w.last_depth[k] + back) / 1.5, back
+    spare, back = np.array(list(seen.values())).T
+    print(f"  {len(seen)} stops: {(spare < 0).sum()} too short to surface and return at 1.5 m/s, "
+          f"{(back > 400).sum()} with the next click deeper than 400 m")
+
+
 def main():
     clicks, chosen = cs.read(sys.argv[1]), sys.argv[2:]
     ready = build(clicks)
     for name, f, given in (("dealt", dealt, ready), ("own", own, ready), ("lead", lead, ready), ("power", power, ready),
                            ("moved", clocks, ready[2:]), ("events", events, ready[2:]),
-                           ("settings", settings, (clicks,)), ("twice", twice, (clicks,))):
+                           ("settings", settings, (clicks,)), ("twice", twice, (clicks,)), ("holes", holes, (clicks, *ready[2:]))):
         if not chosen or name in chosen:
             f(*given)
 
