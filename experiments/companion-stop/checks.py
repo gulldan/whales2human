@@ -271,11 +271,15 @@ def lead(pool, bias, groups, tables):
     rng, deck, cs.LEAST = np.random.default_rng(14), {d: Deals(d, groups[d], pool, bias) for d in MEASURED}, 1
     orders, parts = {d: x.worlds(9999, rng)[0] for d, x in deck.items()}, []
     for label, how in APART.items():
-        s, other, p = compare([(s, deck[d].worlds(9999, rng, **how)[1]) for d in MEASURED
-                               if not np.isnan(s := deck[d].true(deck[d].real(), **how)[0])])
+        rows = [(s, deck[d].worlds(9999, rng, **how)[1]) for d in MEASURED
+                if not np.isnan(s := deck[d].true(deck[d].real(), **how)[0])]
+        s, other, p = compare(rows)
         n = sum(ok.sum() for d in MEASURED for g, t in zip(groups[d], tables[d])
                 for *_, ok in find(g, t, TRUE[len(g.tags)], **how))
         print(f"  shuffled dives, {label.strip():25s} {n:2d} cases  effect {s - other:+.2f}  p {p:.3f}")
+        if how == {"near": 180, "far": 900}:
+            need = ((1.645 + .842) / (s - other)) ** 2 * np.mean([world.var() for _, world in rows])
+            print(f"    new dates to find it in four tests of five at p .05: {need:.0f}, or {4 * need:.0f} if it is half as strong")
         if label.startswith("  "):
             m = [np.nanmean([x.true(o, **how) for x, o in zip(deck.values(), os)], 0)
                  for os in ([x.real() for x in deck.values()], orders.values())]
