@@ -7,7 +7,8 @@ than it did with the companion's clock moved. That passed the rule we had writte
 **Part of that gain is our own doing.** Whales often begin a dive together. So one tends to fall silent late in the other's
 dive, where our forecast runs too long. With the clock moved the stop falls earlier in the dive, where it does not.
 We shuffled each whale's own dives over its real dive starts, so that nobody could respond, and the test still showed
-0.3 minutes. Two fairer comparisons leave 0.8 to 1.2 minutes, which could be chance (p = .08 to .15).
+0.5 minutes. Two fairer comparisons leave 0.5 to 1.2 minutes, which could be chance (p = .08 to .32).
+Until 2026-12-23 this page said 0.3, and 0.8 to 1.2 (p = .08 to .15). Our shuffle had [a mistake](#corrected-after-review).
 
 **There is a lead for new recordings.** The gain sits in dives the two whales began 3 to 15 minutes apart. There the listener
 ended almost 6 minutes sooner than in its other dives. Closer or further apart we see nothing. We found this split after the score, in 12 cases,
@@ -65,10 +66,10 @@ The two dates that only that step adds show nothing.
 
 Everything here was [chosen after the score](../../experiments/companion-stop/checks.py).
 
-- **Shuffled dives.** Each whale keeps its real dive starts, and its own complete dives come in a random order. What the two whales
-  share in timing stays, and nobody can answer anybody. The real listeners ended 0.8 minutes sooner than the shuffled ones (p = .10), and
-  1.1 minutes sooner in dives begun three minutes apart (p = .13). The plan's own test gave p ≤ .05 in 7.5% of 2,000 such worlds.
-  It passed all four steps in 4% of them and did as well as our result in 6%.
+- **Shuffled dives.** Each whale keeps its real dive starts, and its own complete dives come in a random order, each over eight minutes
+  or more before the next start. What the two whales share in timing stays, and nobody can answer anybody. The real listeners ended
+  0.7 minutes sooner than the shuffled ones (p = .12), and 0.8 minutes sooner in dives begun three minutes apart (p = .17).
+  The plan's own test gave p ≤ .05 in 12% of 2,000 such worlds. It passed all four steps in 8.5% of them and did as well as our result in 10%.
 - **Where the tilt comes from.** With the clock moved, listeners up to 25 minutes into a dive outlast the forecast by 0.8 minutes, and those
   past 35 minutes fall 1.6 short of it. The late ones are 23% of the real cases and 7% of the moved ones.
 - **Same whale, same minute.** No clocks moved. We take all dives of the listener that were still going at the minute
@@ -77,8 +78,9 @@ Everything here was [chosen after the score](../../experiments/companion-stop/ch
   The version with forecasts finds a planted reaction in 39% of trials if one listener in ten follows, 70% for two in ten and 90% for three.
   **So a strong habit of following is unlikely, a weak one stays possible.**
   Our first version wrongly left out three cases and gave 1.0 and 0.7 minutes (p = .12 and .23).
-  "All dives" here means only those that pass the exclusions for cases, such as doubtful clicks and air-gun hours. With every complete dive still going, the
-  [maintainer's recount](https://github.com/DenisSergeevitch/whales2human/pull/1229#pullrequestreview-6457760304) gives 0.8 minutes (p = .17), and 4.7 (p = .005) for the lead below.
+  "All dives" here means only those that pass the exclusions for cases, such as doubtful clicks and air-gun hours. With every complete dive still going, as in the
+  [maintainer's recount](https://github.com/DenisSergeevitch/whales2human/pull/1229#pullrequestreview-6457760304), it is 0.8 minutes (p = .17), or 0.5 against the forecast (p = .32).
+  The lead below then gives 4.7 and 5.0 (p = .005 and .007).
 - **No rush to stop.** Three of 36 listeners ended within about two minutes of the companion. Their other dives predict 4.6.
   The plan's side count looks better, 12% against 3% with moved clocks (p = .02), because real stops come later in the dive.
 - **Another moment gives as much.** When the companion *begins* a dive, the listener goes on 1.5 minutes longer than with moved clocks.
@@ -101,24 +103,50 @@ Everything here was [chosen after the score](../../experiments/companion-stop/ch
 
 | The two dives began | Against the listener's other dives | p | Against shuffled dives | p |
 | --- | ---: | ---: | ---: | ---: |
-| under 3 minutes apart | +0.5 min, 12 cases | .68 | −0.5 min, 13 cases | .34 |
-| **3 to 15 minutes apart** | **−5.7 min, 12 cases** | **.003** | **−3.6 min, 13 cases** | **.014** |
-| 15 minutes apart or more | −0.1 min, 16 cases | .46 | −0.3 min, 17 cases | .38 |
+| under 3 minutes apart | +0.5 min, 12 cases | .68 | −0.4 min, 13 cases | .37 |
+| **3 to 15 minutes apart** | **−5.7 min, 12 cases** | **.003** | **−3.4 min, 13 cases** | **.018** |
+| 15 minutes apart or more | −0.1 min, 16 cases | .46 | −0.4 min, 17 cases | .37 |
 
-Seven of the 12 listeners in the middle row were on the shortest of all their dives that had lasted to that minute. Chance gives 2.9 (p = .01).
+Seven of the 12 listeners in the middle row were on the shortest of all their dives that had lasted to that minute. Chance gives 2.7 (p = .006).
 No single date carries the row, and borders anywhere from 1 to 5 and from 10 to 20 minutes leave 2 to 6 minutes.
 The companion's own dive was of its usual length.
 
 It is a lead and no more. The border at 3 minutes was in the plan, the one at 15 was not. With three rows to choose from,
-8% of the shuffled worlds have one that does as well. With the planned border alone, dives begun 3 minutes apart or more give 2.9 minutes
-against the listener's other dives (p = .01) and 1.8 against shuffled ones (p = .04). A single case on 2015-03-02 is the whole difference
-between that 1.8 and the 1.1 above, where a date needs three cases.
+8.5% of the shuffled worlds have one that does as well. With the planned border alone, dives begun 3 minutes apart or more give 2.9 minutes
+against the listener's other dives (p = .01) and 1.6 against shuffled ones (p = .04). A single case on 2015-03-02 is the whole difference
+between that 1.6 and the 0.8 above, where a date needs three cases.
 
 One guess would fit. A whale that went down a little later may cut its dive short to be at the surface with its companion. If they went down together there
 is nothing to cut, and after 15 minutes the gap is too wide. Whether it goes by the silence, by codas or by habit, this table cannot tell.
 
+## Corrected after review
+
+Changed on 2026-12-23. The score, its rule and the comparison with the listener's own dives stay as they were.
+
+- **Shuffled dives ran into each other.** Our first shuffle could put a long dive where the next one begins before it is over. An
+  [automatic review](https://github.com/DenisSergeevitch/whales2human/pull/1229#discussion_r5015178795) saw it. Now every dive leaves eight silent minutes before the next, as real dives do.
+- **One dive was drawn twice.** Several stops can fall into one dive of the listener. The count of shortest dives now draws that dive once, as
+  [the same review](https://github.com/DenisSergeevitch/whales2human/pull/1229#discussion_r5015178818) asked.
+
+| | First version | Now |
+| --- | ---: | ---: |
+| The plan's test when nobody can respond | 0.3 min | 0.5 min |
+| It gives p ≤ .05 | 7.5% | 12% |
+| It passes all four steps | 4% | 8.5% |
+| It does as well as our result | 6% | 10% |
+| Real listeners against shuffled dives | 0.8 min, p = .10 | 0.7 min, p = .12 |
+| The same, dives begun 3 minutes apart or more | 1.1 min, p = .13 | 0.8 min, p = .17 |
+| The lead against shuffled dives | 3.6 min, p = .014 | 3.4 min, p = .018 |
+| One of three such splits does as well | 8% | 8.5% |
+| The lead with the planned border alone | 1.8 min, p = .04 | 1.6 min, p = .04 |
+| Shortest dives in the lead, 7 of 12 | 2.9 by chance, p = .01 | 2.7 by chance, p = .006 |
+| New dates to test the lead | 10 to 35 | 10 to 42 |
+
 ## What this does not say
 
+- Nothing certain about silence. A stop is eight minutes without a listed click, and the click table does not say where marking was complete. A hole in the list
+  [would look the same](https://github.com/DenisSergeevitch/whales2human/pull/1229#discussion_r5015178780). All 38 stops were long enough for the companion
+  to surface and return at 1.5 m/s, but after three of them the next click comes from deeper than 400 m.
 - Nothing about shared prey. Both whales may leave a patch when it is spent.
 - Nothing about Norway. On the 2019 pairs whales click almost up to the surface, so there was no silence at depth to test.
 - Nothing about whether the listener heard the stop. We know sound passed between the whales on each of the seven deciding dates, not at that moment.
@@ -130,7 +158,7 @@ is nothing to cut, and after 15 minutes the gap is too wide. Whether it goes by 
 
 New paired tags on one measured clock. Score each listener against its own other dives at the same minute, not against moved clocks.
 Name dives begun 3 to 15 minutes apart in advance and keep the others as the control. Scaled from the shuffled dives, roughly 10 new paired dates
-would show the lead four times out of five if it is as strong as it looks, and about 35 if it is half as strong.
+would show the lead four times out of five if it is as strong as it looks, and about 42 if it is half as strong.
 More tests on these ten dates will not help.
 
 Data: [S429C](../../SOURCES.md#s429c-click-times-of-tagged-sperm-whales), Marques and colleagues, no licence stated, read for local
