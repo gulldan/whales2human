@@ -120,7 +120,8 @@ def report(name, data, rng):
                                ("  the same, only stays 5 to 15 min from one, either side", lambda on, gap, date: np.where((abs(gap) >= 5) & (abs(gap) < 15), on, np.nan), False),
                                ("one in step", lambda on, gap, date: abs(gap) < 5, False),
                                *((f"one within {m} min, all stays beside silent companions", lambda on, gap, date, m=m: np.where(on == 0, abs(gap) < m, np.nan), False) for m in (3, 5, 10))):
-        rows, *others = ([(date, y, np.where(np.isnan(on), np.nan, rule(on, gap, date)), gap if alike else None) for date, y, on, gap in world] for world in worlds)
+        # share() compares gaps by their difference. The million keeps a companion that is up already apart from one still to come.
+        rows, *others = ([(date, y, np.where(np.isnan(on), np.nan, rule(on, gap, date)), gap + np.copysign(1e6, gap) if alike else None) for date, y, on, gap in world] for world in worlds)
         pairs = np.array([share(y, on, gap)[1, 0] * np.isfinite(on).sum() for _, y, on, gap in rows]).round()
         if not pairs.any():
             continue

@@ -81,6 +81,19 @@ def compare(rows):
     return s, s0.mean(), (1 + (s0 <= s).sum()) / (1 + len(s0))
 
 
+def fitted(start, length, free, n, rng):
+    """n orders of a whale's free dives on its true starts, all equally likely, in which every dive ends 8 min before the next.
+
+    The longest dive picks first among the open places that hold it. They hold every shorter dive too, so no order is favoured."""
+    order, row = np.tile(np.arange(len(start)), (n, 1)), np.arange(n)
+    room, vacant = np.diff(start)[free] - cs.SILENCE + 1e-6, np.ones((n, len(free)), bool)
+    for dive in free[np.argsort(-length[free], kind="stable")]:
+        place = np.where(vacant & (room >= length[dive]), rng.random(vacant.shape), -1).argmax(1)
+        order[row, free[place]], vacant[row, place] = dive, False
+    assert (start[:-1] + length[order[:, :-1]] + cs.SILENCE <= start[1:] + 1e-5).all(), "a dive runs into the next"
+    return order
+
+
 class Deals:
     """One date with each whale's complete hunting dives in another order on its true dive starts: nobody can respond.
 
@@ -88,7 +101,7 @@ class Deals:
     row per world, naming the dive that comes at each start."""
 
     def __init__(self, date, groups, pool, bias):
-        self.groups, self.pool, self.bias, self.whale, self.start, self.free = groups, pool, bias, [], {}, {}
+        self.groups, self.pool, self.bias, self.whale, self.dives, self.free = groups, pool, bias, [], {}, {}
         doubt = {}
         for number, g in enumerate(groups):
             self.whale.append([])
@@ -104,7 +117,7 @@ class Deals:
                     start=w.start, length=length, alive=alive, stops=w.stops, seen=w.seen_start, deep=w.last_depth >= 100,
                     sure=sure, blocked=cs.beside(when, twice) | (when < quiet),
                     low=low, high=high, quiet=quiet))
-                self.start[tag], self.free[tag] = np.arange(len(w.start)), np.flatnonzero(w.whole & (w.end >= quiet))
+                self.dives[tag], self.free[tag] = (w.start, length), np.flatnonzero(w.whole & (w.end >= quiet))
 
     def cases(self, order, shift, near=0, far=np.inf):
         """Scores at the companions' stops, one row per world and clock shift."""
@@ -133,15 +146,13 @@ class Deals:
         return cs.mean(self.cases(order, [np.zeros((n, len(g.tags))) for g in self.groups], **how))
 
     def real(self):
-        return {k: v[None] for k, v in self.start.items()}
+        return {k: np.arange(len(start))[None] for k, (start, _) in self.dives.items()}
 
     def worlds(self, n, rng, **how):
         """n orders that keep three cases, and their means at the true clock."""
         kept, means = [], np.zeros(0)
         while len(means) < n:
-            order = {k: np.tile(v, (n, 1)) for k, v in self.start.items()}
-            for k, v in self.free.items():
-                order[k][:, v] = rng.permuted(np.tile(v, (n, 1)), axis=1)
+            order = {k: fitted(*self.dives[k], free, n, rng) for k, free in self.free.items()}
             m = self.true(order, **how)
             kept.append({k: v[~np.isnan(m)] for k, v in order.items()})
             means = np.r_[means, m[~np.isnan(m)]]
@@ -163,7 +174,7 @@ class Deals:
 
 
 def dealt(pool, bias, groups, tables):
-    print("each whale's own dives in random order on its true dive starts, so that nobody can respond")
+    print("each whale's own dives in random order on its true dive starts, each ending 8 min or more before the next, so that nobody can respond")
     rng, deck = np.random.default_rng(12), {d: Deals(d, groups[d], pool, bias) for d in SETS["both sets"]}
     for d, x in deck.items():
         assert np.isclose(x.true(x.real())[0], cs.true_cases(groups[d], tables[d]).mean()), "the real order must give the score"
@@ -198,12 +209,25 @@ def dealt(pool, bias, groups, tables):
           f"{np.mean(effect <= here):.1%}")
 
 
-def own(groups, tables):
+def every(g, pool, bias):
+    """As Group.tables, for every complete dive still hunting at depth, also one that cannot be a case."""
+    return [np.where(alive, (length[:, None] - cs.forecast(length, alive, pool) - bias) / 60, np.nan)
+            for length, alive in (cs.going(w, w.end) for w in g.whale)]
+
+
+def minutes(groups, tables):
+    """Length of the dive wherever a table has a value."""
+    return {d: [[np.where(np.isnan(x), x, (w.end - w.start)[:, None] / 60) for w, x in zip(g.whale, t)]
+                for g, t in zip(gs, tables[d])] for d, gs in groups.items()}
+
+
+def own(pool, bias, groups, tables):
     print("same whale, same minute: the dive with the stop against its other dives still going, if it has one")
     rng, others = np.random.default_rng(6), {d: joined(gs, tables[d]) for d, gs in groups.items()}
-    length = {d: [[np.where(np.isnan(x), x, (w.end - w.start)[:, None] / 60) for w, x in zip(g.whale, t)]
-                  for g, t in zip(gs, others[d])] for d, gs in groups.items()}
-    for value, source in (("minutes against the forecast", others), ("minutes of dive", length)):
+    length, whole = minutes(groups, others), {d: [every(g, pool, bias) for g in gs] for d, gs in groups.items()}
+    for value, source in (("minutes against the forecast", others), ("minutes of dive", length),
+                          ("minutes against the forecast, dives that cannot be a case included", whole),
+                          ("minutes of dive, dives that cannot be a case included", minutes(groups, whole))):
         print(" ", value)
         for name, dates in SETS.items():
             for label, how in APART.items():
@@ -211,19 +235,23 @@ def own(groups, tables):
                 s, _, p = compare(rows)
                 print(f"    {name:23s} {label:26s} {len(rows)} dates {sum(r[2] for r in rows):2d} cases  "
                       f"effect {s:+.2f}  p {p:.3f}")
-    print("listeners whose dive is the shortest of all their dives that lasted to that minute (two or more)")
+    print("listeners whose dive is the shortest of all their dives that lasted to that minute (two or more), one draw for each dive")
     for name, dates in SETS.items():
         for label, how in APART.items():
-            shortest, chance = [], []
+            cases, shortest, expected, drawn = 0, 0, 0, np.zeros(99999)
             for g, t, x in (y for d in dates for y in zip(groups[d], tables[d], length[d])):
+                dives = {}
                 for i, dive, c, _, ok in find(g, t, TRUE[len(g.tags)], **how):
                     for d, a in zip(dive[ok], c[ok]):
-                        if (n := (~np.isnan(x[i][:, a])).sum()) > 1:
-                            shortest.append(x[i][d, a] == np.nanmin(x[i][:, a]))
-                            chance.append(1 / n)
-            k = (rng.random((99999, len(chance))) < chance).sum(1)
-            print(f"  {name:23s} {label:26s} {sum(shortest)} of {len(shortest)}, expected {sum(chance):.1f}, "
-                  f"p {(1 + (k >= sum(shortest)).sum()) / 100000:.3f}")
+                        if (~np.isnan(x[i][:, a])).sum() > 1:
+                            dives.setdefault((i, d), []).append(a)
+                for (i, d), c in dives.items():
+                    alive = ~np.isnan(x[i][:, c]).any(1)
+                    first = (x[i][:, c] == np.nanmin(x[i][:, c], 0)).sum(1)
+                    cases, shortest, expected = cases + len(c), shortest + first[d], expected + first[alive].mean()
+                    drawn += rng.choice(first[alive], len(drawn))
+            print(f"  {name:23s} {label:26s} {shortest} of {cases}, expected {expected:.1f}, "
+                  f"p {(1 + (drawn >= shortest).sum()) / 100000:.3f}")
     print("listeners that end within 130 s, against the lengths of their other dives (three or more still going)")
     for name, dates in SETS.items():
         seen = expected = cases = 0
@@ -452,7 +480,7 @@ def twice(clicks):
 def main():
     clicks, chosen = cs.read(sys.argv[1]), sys.argv[2:]
     ready = build(clicks)
-    for name, f, given in (("dealt", dealt, ready), ("own", own, ready[2:]), ("lead", lead, ready), ("power", power, ready),
+    for name, f, given in (("dealt", dealt, ready), ("own", own, ready), ("lead", lead, ready), ("power", power, ready),
                            ("moved", clocks, ready[2:]), ("events", events, ready[2:]),
                            ("settings", settings, (clicks,)), ("twice", twice, (clicks,))):
         if not chosen or name in chosen:
