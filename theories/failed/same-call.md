@@ -119,11 +119,11 @@ p = .30. It also found the open choice above. Its five scores match ours within 
 0.89 against 1.16. Two tags store 12.5 readings per second. We rounded a second to 12 readings
 and it used 12 or 13. With our rounding it gets 1.12.
 
-**A leak in one measure**, added 2026-12-23. Activity is counted against a centred two-second average, so up to a second of
-movement after the coda slipped into what we call the listener's own past. An
-[automatic review](https://github.com/DenisSergeevitch/whales2human/pull/1079#discussion_r5010388887) saw it, and the maintainer
-[recounted](https://github.com/DenisSergeevitch/whales2human/pull/1079#pullrequestreview-6452947774) with the past cut off at the coda:
-p = .25 instead of .29, the same verdict. The scorer stays as committed. A later test should cut the past off.
+**A leak into the listener's past**, added 2026-12-23. Activity is how far the acceleration is from its own average over the two
+seconds around each moment. So up to a second of movement after the coda slipped into what we call the listener's own past, and all
+five forecasts use that past. An [automatic review](https://github.com/DenisSergeevitch/whales2human/pull/1079#discussion_r5010388887) saw it,
+and the maintainer [recounted](https://github.com/DenisSergeevitch/whales2human/pull/1079#pullrequestreview-6452947774) with the past
+cut off at the coda. In that recount p went from .27 to .25 (ours is .29), the same verdict. The scorer stays as committed. A later test should cut the past off.
 
 **Right caller, right time?** The table's authors decided who called. On five dates another whale
 wore a tag too. It recorded 211 of our 2,071 codas and credits 107 to its own wearer, which confirms

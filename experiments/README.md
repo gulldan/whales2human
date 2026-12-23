@@ -12591,14 +12591,15 @@ Expect 37 B pairs, 17 matched A prefixes and 16 full recoveries. The first log l
 [T-1229](../theories/current/companion-stop.md) · [plan and definitions](companion-stop/plan.md) ·
 [expected output](companion-stop/output.txt). Input: `clall.txt` of
 [S429C](../SOURCES.md#s429c-click-times-of-tagged-sperm-whales) (417 MB), linked under Related Files in the
-supplement and saved as `$D/S429C/clall.txt`. Every script checks its SHA-256. No manual steps.
+supplement and saved as `$D/S429C/clall.txt`. Every script checks its SHA-256. The last check also reads the 23 depth files of the
+[next section](#waiting-for-a-companion), which shows how to put them into a folder. Without the folder it leaves out two lines. No manual steps.
 
 ```sh
 D="$HOME/whales2human-inputs"
 P=(uv run --no-project --with numpy==2.5.5 --with scipy==1.18.1 --with pandas==3.1.2 python -I)
 "${P[@]}" experiments/companion-stop/companion_stop.py "$D/S429C/clall.txt" --plan
 "${P[@]}" experiments/companion-stop/companion_stop.py "$D/S429C/clall.txt"
-"${P[@]}" experiments/companion-stop/checks.py "$D/S429C/clall.txt"
+"${P[@]}" experiments/companion-stop/checks.py "$D/S429C/clall.txt" "$D/S06-23"
 "${P[@]}" experiments/companion-stop/recount.py "$D/S429C/clall.txt"
 ```
 
