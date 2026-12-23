@@ -1,6 +1,8 @@
 """Checks chosen after the score of companion_stop.py. They decide nothing.
 
-checks.py clall.txt [dealt | own | lead | power | moved | events | settings | twice | holes]   without a part, all of them
+checks.py clall.txt [dealt | own | lead | power | moved | events | settings | twice | holes] [S06]   without a part, all of them
+
+S06 is the folder with the files sw*prh*.mat. Only holes reads it.
 """
 import contextlib
 import io
@@ -90,15 +92,15 @@ def fitted(start, length, free, n, rng):
     for dive in free[np.argsort(-length[free], kind="stable")]:
         place = np.where(vacant & (room >= length[dive]), rng.random(vacant.shape), -1).argmax(1)
         order[row, free[place]], vacant[row, place] = dive, False
-    assert (start[:-1] + length[order[:, :-1]] + cs.SILENCE <= start[1:] + 1e-5).all(), "a dive runs into the next"
+    assert (start[:-1] + length[order[:, :-1]] + cs.SILENCE <= start[1:] + 1e-5).all(), "less than eight silent minutes before the next dive"
     return order
 
 
 class Deals:
     """One date with each whale's complete hunting dives in another order on its true dive starts: nobody can respond.
 
-    Length, depths and a doubtful end travel with the dive. What belongs to a moment stays. Orders are arrays with one
-    row per world, naming the dive that comes at each start."""
+    Length, depths and a doubtful end travel with the dive. What belongs to a moment stays, and so does a dive that ends
+    before the quiet hours. Orders are arrays with one row per world, naming the dive that comes at each start."""
 
     def __init__(self, date, groups, pool, bias):
         self.groups, self.pool, self.bias, self.whale, self.dives, self.free = groups, pool, bias, [], {}, {}
@@ -235,23 +237,24 @@ def own(pool, bias, groups, tables):
                 s, _, p = compare(rows)
                 print(f"    {name:23s} {label:26s} {len(rows)} dates {sum(r[2] for r in rows):2d} cases  "
                       f"effect {s:+.2f}  p {p:.3f}")
-    print("listeners whose dive is the shortest of all their dives that lasted to that minute (two or more), one draw for each dive")
-    for name, dates in SETS.items():
-        for label, how in APART.items():
-            cases, shortest, expected, drawn = 0, 0, 0, np.zeros(99999)
-            for g, t, x in (y for d in dates for y in zip(groups[d], tables[d], length[d])):
-                dives = {}
-                for i, dive, c, _, ok in find(g, t, TRUE[len(g.tags)], **how):
-                    for d, a in zip(dive[ok], c[ok]):
-                        if (~np.isnan(x[i][:, a])).sum() > 1:
-                            dives.setdefault((i, d), []).append(a)
-                for (i, d), c in dives.items():
-                    alive = ~np.isnan(x[i][:, c]).any(1)
-                    first = (x[i][:, c] == np.nanmin(x[i][:, c], 0)).sum(1)
-                    cases, shortest, expected = cases + len(c), shortest + first[d], expected + first[alive].mean()
-                    drawn += rng.choice(first[alive], len(drawn))
-            print(f"  {name:23s} {label:26s} {shortest} of {cases}, expected {expected:.1f}, "
-                  f"p {(1 + (drawn >= shortest).sum()) / 100000:.3f}")
+    for note, size in (("", length), (", dives that cannot be a case included", minutes(groups, whole))):
+        print("listeners whose dive is the shortest of their dives still going (two or more), one draw for each dive" + note)
+        for name, dates in SETS.items():
+            for label, how in APART.items():
+                cases, shortest, expected, drawn = 0, 0, 0, np.zeros(99999)
+                for g, t, x in (y for d in dates for y in zip(groups[d], tables[d], size[d])):
+                    dives = {}
+                    for i, dive, c, _, ok in find(g, t, TRUE[len(g.tags)], **how):
+                        for d, a in zip(dive[ok], c[ok]):
+                            if (~np.isnan(x[i][:, a])).sum() > 1:
+                                dives.setdefault((i, d), []).append(a)
+                    for (i, d), c in dives.items():
+                        alive = ~np.isnan(x[i][:, c]).any(1)
+                        first = (x[i][:, c] == np.nanmin(x[i][:, c], 0)).sum(1)
+                        cases, shortest, expected = cases + len(c), shortest + first[d], expected + first[alive].mean()
+                        drawn += rng.choice(first[alive], len(drawn))
+                print(f"  {name:23s} {label:26s} {shortest} of {cases}, expected {expected:.1f}, "
+                      f"p {(1 + (drawn >= shortest).sum()) / 100000:.3f}")
     print("listeners that end within 130 s, against the lengths of their other dives (three or more still going)")
     for name, dates in SETS.items():
         seen = expected = cases = 0
@@ -279,7 +282,7 @@ def lead(pool, bias, groups, tables):
         print(f"  shuffled dives, {label.strip():25s} {n:2d} cases  effect {s - other:+.2f}  p {p:.3f}")
         if how == {"near": 180, "far": 900}:
             need = ((1.645 + .842) / (s - other)) ** 2 * np.mean([world.var() for _, world in rows])
-            print(f"    new dates to find it in four tests of five at p .05: {need:.0f}, or {4 * need:.0f} if it is half as strong")
+            print(f"    new dates to find it in four tests of five at p .05: {np.ceil(need):.0f}, or {np.ceil(4 * need):.0f} if it is half as strong")
         if label.startswith("  "):
             m = [np.nanmean([x.true(o, **how) for x, o in zip(deck.values(), os)], 0)
                  for os in ([x.real() for x in deck.values()], orders.values())]
@@ -481,27 +484,39 @@ def twice(clicks):
             print(f"  {a} and {b[-1]}: {count.max()} at {lag[count.argmax()]:+.1f} s")
 
 
-def holes(clicks, groups, tables):
-    print("could a companion's stop be a hole in the marking? a whale that surfaced needs time to go up and come back")
-    seen = {}
-    for d in MEASURED:
-        for g, t in zip(groups[d], tables[d]):
-            for (*_, ok), (_, j) in zip(find(g, t, TRUE[len(g.tags)]), permutations(range(len(g.tags)), 2)):
-                w, (when, z) = g.whale[j], clicks[g.tags[j]]
-                for k in np.flatnonzero(g.useful[j])[ok[0]]:
-                    back = z[np.searchsorted(when, w.start[k + 1])]
-                    seen[g.tags[j], k] = w.start[k + 1] - w.end[k] - (w.last_depth[k] + back) / 1.5, back
-    spare, back = np.array(list(seen.values())).T
-    print(f"  {len(seen)} stops: {(spare < 0).sum()} too short to surface and return at 1.5 m/s, "
-          f"{(back > 400).sum()} with the next click deeper than 400 m")
+def holes(clicks, groups, tables, folder=None):
+    print("could a silence be a hole in the marking? a whale that surfaced needs time to go up and come back")
+    seen, records = {"stops of a companion": {}, "ends of a listener": {}}, {}
+    if folder:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "companion-wait"))
+        from surface_time import at_surface, pressure
+        records = dict(pressure(folder))
+    for g, t in ((g, t) for d in MEASURED for g, t in zip(groups[d], tables[d])):
+        for (i, dive, *_, ok), (_, j) in zip(find(g, t, TRUE[len(g.tags)]), permutations(range(len(g.tags)), 2)):
+            for found, whale, runs in zip(seen.values(), (j, i), (np.flatnonzero(g.useful[j])[ok[0]], dive[ok])):
+                found.update({(g.tags[whale], k): g.whale[whale] for k in runs})
+    for name, found in seen.items():
+        rows = []
+        for (tag, k), w in found.items():
+            (when, z), last, back = clicks[tag], w.end[k], w.start[k + 1]
+            depth = z[np.searchsorted(when, back)]
+            top = at_surface(*records[tag], last, back) if tag in records else None
+            rows.append((back - last < (w.last_depth[k] + depth) / 1.5, depth > 400, tag in records, (top[0] - last) / 60 if top else np.nan))
+        short, deep, known, up = np.array(rows).T
+        print(f"  {len(rows)} {name}: {short.sum():.0f} too short to surface and return at 1.5 m/s, "
+              f"{deep.sum():.0f} with the next click deeper than 400 m")
+        if folder:
+            print(f"    {known.sum():.0f} have a depth record: above 5 m before the next click in {np.isfinite(up).sum()}, {np.nanmin(up):.1f} to "
+                  f"{np.nanmax(up):.1f} min after the last one. Of those with the deep click {known @ deep:.0f}, above 5 m in {np.isfinite(up) @ deep:.0f}")
 
 
 def main():
     clicks, chosen = cs.read(sys.argv[1]), sys.argv[2:]
+    folder = chosen.pop() if chosen and Path(chosen[-1]).is_dir() else None
     ready = build(clicks)
     for name, f, given in (("dealt", dealt, ready), ("own", own, ready), ("lead", lead, ready), ("power", power, ready),
                            ("moved", clocks, ready[2:]), ("events", events, ready[2:]),
-                           ("settings", settings, (clicks,)), ("twice", twice, (clicks,)), ("holes", holes, (clicks, *ready[2:]))):
+                           ("settings", settings, (clicks,)), ("twice", twice, (clicks,)), ("holes", holes, (clicks, *ready[2:], folder))):
         if not chosen or name in chosen:
             f(*given)
 
