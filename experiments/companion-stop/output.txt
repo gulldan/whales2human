@@ -277,10 +277,10 @@ runs of four gaps between usual clicks on both tags to 2 ms: most at one delay (
   pm10_222a and b: 3 at -57.8 s
   pm10_228a and b: 4 at -42.9 s
 could a silence be a hole in the marking? a whale that surfaced needs time to go up and come back
-  38 stops of a companion: 0 too short to surface and return at 1.5 m/s, 3 with the next click deeper than 400 m
-    20 have a depth record: above 5 m before the next click in 20, 5.0 to 7.3 min after the last one. Of those with the deep click 3, above 5 m in 3
-  40 ends of a listener: 0 too short to surface and return at 1.5 m/s, 2 with the next click deeper than 400 m
-    18 have a depth record: above 5 m before the next click in 18, 5.4 to 7.2 min after the last one. Of those with the deep click 1, above 5 m in 1
+  38 stops of a companion: 0 too short to surface and return at 1.5 m/s
+    20 have a depth record: above 5 m before the next click in 20, 5.0 to 7.3 min after the last one
+  40 ends of a listener: 0 too short to surface and return at 1.5 m/s
+    18 have a depth record: above 5 m before the next click in 18, 5.4 to 7.2 min after the last one
 
 $ recount.py clall.txt
 1. Reference: 44 whales, 314 dives
