@@ -7,11 +7,11 @@ than it did with the companion's clock moved. That passed the rule we had writte
 **Part of that gain is our own doing.** Whales often begin a dive together. So one tends to fall silent late in the other's
 dive, where our forecast runs too long. With the clock moved the stop falls earlier in the dive, where it does not.
 We shuffled each whale's own dives over its real dive starts, so that nobody could respond, and the test still showed
-0.5 minutes. Fairer comparisons leave 0.5 to 1.2 minutes, which could be chance (p = .08 to .32).
-Until 2026-12-23 this page said 0.3, and 0.8 to 1.2 (p = .08 to .15). [What changed](#corrected-after-review).
+0.5 minutes. On the same seven dates fairer comparisons leave 0.5 to 1.2 minutes, which could be chance (p = .08 to .32).
+Until 2026-12-23 this page said 0.3 minutes for the shuffled dives and 0.8 to 1.2 for the fairer comparisons (p = .08 to .15). [What changed](#corrected-after-review).
 
 **There is a lead for new recordings.** The gain sits in dives the two whales began 3 to 15 minutes apart. There the listener
-ended 3 to 6 minutes sooner, depending on the comparison. Further apart we see nothing, and closer together the starts are too doubtful to tell.
+ended 3 to 6 minutes sooner, depending on the comparison. Further apart we see nothing. Closer together some starts may be the other whale's, so we cannot tell.
 We found this split after the score, in 13 cases, and whales that like to come up together would do the same without listening for a silence.
 
 **Follow-up.** [Silence or a shared schedule?](silence-or-schedule.md) scored the 3 to 15 minute band before and after the stop, with one new date. Unclear. Some dive starts in the click table may be the other whale's clicks, and the answer depends on them.
@@ -67,11 +67,11 @@ The two dates that only that step adds show nothing.
 Everything here was [chosen after the score](../../experiments/companion-stop/checks.py).
 
 - **Shuffled dives.** Each whale keeps its real dive starts, and its own complete dives come in a random order. Every dive ends at least eight
-  minutes before the next one starts. On 2002-09-11 only dives that end an hour or more after the air guns change places. What the two whales share in timing stays, and nobody can
+  minutes before the next one starts. On 2002-09-11 air guns ran until 14:20, and only dives that end at least an hour later change places. What the two whales share in timing stays, and nobody can
   answer anybody. The real listeners ended 0.7 minutes sooner than the shuffled ones (p = .12), and 0.8 minutes sooner in dives begun at least three minutes
-  apart (p = .17). On the three dates D3 did not score nothing is left (p = .53).
-  The plan's own test gave p ≤ .05 in 12% of 2,000 such worlds. It passed all four steps in 8.5% of them and did as well as our result in 10%.
-  This comparison is cautious. A whale that cuts a dive short also starts the next one sooner, and only short dives fit into that place, so part of a real reaction is lost.
+  apart (p = .17). On the three dates that D3 did not score, no gain is left (p = .53).
+  The plan's own test gave p ≤ .05 in 12% of 2,000 such shuffles. It passed all four steps in 8.5% of them and did as well as our result in 10%.
+  This comparison is cautious. If a whale cuts a dive short and starts the next one sooner, only short dives fit before that start. Part of a real reaction is then lost.
 - **Where the tilt comes from.** With the clock moved, listeners up to 25 minutes into a dive outlast the forecast by 0.8 minutes, and those
   past 35 minutes fall 1.6 short of it. The late ones are 23% of the real cases and 7% of the moved ones.
 - **Same whale, same minute.** No clocks moved. We take all dives of the listener that were still going at the minute
@@ -115,11 +115,11 @@ No single date carries the row, and borders anywhere from 1 to 5 and from 10 to 
 The companion's own dive was of its usual length.
 
 The first row is a weak control. Some of its dives begin with clicks that both tags list, so the start may be the other whale's.
-[T-1328](silence-or-schedule.md) dropped such dives. Of the listeners that had begun under 3 minutes later, 4 then ended within ten minutes of the stop
-where 3.2 were expected. With those dives in, it was 8 against 10.3.
+[T-1328](silence-or-schedule.md) counted the listeners that began under 3 minutes later and ended in the ten minutes after the stop.
+With such dives there were 8, where 10.3 were expected. Without them there were 4, where 3.2 were expected.
 
 It is a lead and no more. The border at 3 minutes was in the plan, the one at 15 was not. With three rows to choose from,
-8.5% of the shuffled worlds have one that does as well. With the planned border alone, dives begun 3 minutes apart or more give 2.9 minutes
+8.5% of the shuffles have one that does as well. With the planned border alone, dives begun 3 minutes apart or more give 2.9 minutes
 against the listener's other dives (p = .01) and 1.6 against shuffled ones (p = .04). A single case on 2015-03-02 is the whole difference
 between that 1.6 and the 0.8 above, where a date needs three cases.
 
@@ -130,18 +130,18 @@ is nothing to cut, and after 15 minutes the gap is too wide. Whether it goes by 
 
 Changed on 2026-12-23. The score and its rule stay as they were.
 
-- **Shuffled dives left too short a rest.** A dive here ends with eight silent minutes. Our first shuffle ignored that, so a long dive could end minutes before the next one began.
-  An [automatic review](https://github.com/DenisSergeevitch/whales2human/pull/1229#discussion_r5015178795) saw it. Now every shuffled dive leaves eight silent minutes, as every real one does.
-- **Stops in one dive were drawn apart.** Several stops can fall into one dive of the listener. To see how many shortest dives chance gives, we drew a random dive for each stop.
+- **Shuffled dives left too short a rest.** At least eight silent minutes follow every real dive. Our first shuffle ignored that, so a long dive could end less than eight minutes before the next one began.
+  An [automatic review](https://github.com/DenisSergeevitch/whales2human/pull/1229#discussion_r5015178795) saw it. Now at least eight silent minutes follow every shuffled dive too.
+- **One dive was drawn several times.** Several stops can fall into one dive of the listener. To see how often that dive is the shortest by chance, we drew a random dive for each stop.
   Now we draw one for all stops in the same dive, as [the same review](https://github.com/DenisSergeevitch/whales2human/pull/1229#discussion_r5015178818) asked.
-- **Every complete dive of the listener** is a comparison of its own now, after the maintainer's recount. The 0.5 minutes and the p of .32 at the top of this page come from it.
+- **One comparison is new.** It takes every complete dive of the listener, as the maintainer's recount did. With forecasts it gives the 0.5 in "0.5 to 1.2 minutes" and the p of .32 at the top of this page.
 
 | | Until 2026-12-23 | Now |
 | --- | ---: | ---: |
 | The plan's test on shuffled dives, where nobody can respond | 0.3 min | 0.5 min |
-| Shuffled worlds where it gives p ≤ .05 | 7.5% | 12% |
-| Shuffled worlds where it passes all four steps | 4% | 8.5% |
-| Shuffled worlds where it does as well as our result | 6% | 10% |
+| Shuffles where it gives p ≤ .05 | 7.5% | 12% |
+| Shuffles where it passes all four steps | 4% | 8.5% |
+| Shuffles where it does as well as our result | 6% | 10% |
 | Real listeners sooner than shuffled ones, the seven deciding dates | 0.8 min, p = .10 | 0.7 min, p = .12 |
 | The three dates D3 did not score | 0.5 min, p = .32 | 0.1 min later, p = .53 |
 | All nine dates | 0.55 min, p = .18 | 0.40 min, p = .24 |
@@ -150,15 +150,16 @@ Changed on 2026-12-23. The score and its rule stay as they were.
 | Under 3 minutes apart | 0.5 min, p = .34 | 0.4 min, p = .37 |
 | **The lead, 3 to 15 minutes apart** | 3.6 min, p = .014 | 3.4 min, p = .018 |
 | 15 minutes apart or more | 0.3 min, p = .38 | 0.4 min, p = .37 |
-| Shuffled worlds where one of these three rows does as well | 8% | 8.5% |
+| Shuffles where one of these three rows does as well | 8% | 8.5% |
 | Shortest dives in the lead, 7 of 12 | 2.9 by chance, p = .01 | 2.7 by chance, p = .006 |
 | New dates to test the lead | 10 to 35 | 11 to 42 |
 
 ## What this does not say
 
-- Not every silence is checked. A stop is eight minutes without a usual click, and the click table does not say where marking was complete. A hole in the list
-  [would look the same](https://github.com/DenisSergeevitch/whales2human/pull/1229#discussion_r5015178780). The 43 cases rest on 38 stops. For 20 of them we have the companion's
-  depth ([S06](../../SOURCES.md#s06-depth-and-posture)), and each time it was at the surface five to seven minutes after its last click. The same holds for 18 of the 40 dives of a listener.
+- Not every silence is checked. After a stop the click table lists none of the companion's steady hunting clicks for eight minutes. It does not say where marking was complete, so a hole in it
+  [would look the same](https://github.com/DenisSergeevitch/whales2human/pull/1229#discussion_r5015178780). The 43 cases rest on 38 stops. For 20 of them the depth files we use
+  ([S06](../../SOURCES.md#s06-depth-and-posture)) hold the companion's record, and each time it was at the surface five to seven minutes after its last click.
+  Of the 40 dives of a listener 18 have a depth record, and the same holds for each of them.
   The other silences were at least long enough to come up and go back down at 1.5 m/s.
 - Nothing about shared prey. Both whales may leave a patch when it is spent.
 - Nothing about Norway. On the 2019 pairs whales click almost up to the surface, so there was no silence at depth to test.
@@ -176,4 +177,4 @@ More tests on these ten dates will not help.
 
 Data: [S429C](../../SOURCES.md#s429c-click-times-of-tagged-sperm-whales), Marques and colleagues, no licence stated, read for local
 analysis, no rows included. Depth records: [S06](../../SOURCES.md#s06-depth-and-posture), Jacobs and colleagues, CC BY 4.0. The clocks come from @lazarevtill's [#429](https://github.com/DenisSergeevitch/whales2human/pull/429),
-[#996](../failed/gulf-tag-depth-clock.md) and [S300Z](../../SOURCES.md#s300z-azores-overlap-and-short-depth-bins).
+@weals-theater's [#996](../failed/gulf-tag-depth-clock.md) and [S300Z](../../SOURCES.md#s300z-azores-overlap-and-short-depth-bins).

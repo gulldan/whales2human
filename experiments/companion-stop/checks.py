@@ -491,6 +491,7 @@ def holes(clicks, groups, tables, folder=None):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "companion-wait"))
         from surface_time import at_surface, pressure
         records = dict(pressure(folder))
+        assert records, f"no depth files in {folder}"
     for g, t in ((g, t) for d in MEASURED for g, t in zip(groups[d], tables[d])):
         for (i, dive, *_, ok), (_, j) in zip(find(g, t, TRUE[len(g.tags)]), permutations(range(len(g.tags)), 2)):
             for found, whale, runs in zip(seen.values(), (j, i), (np.flatnonzero(g.useful[j])[ok[0]], dive[ok])):
@@ -499,24 +500,24 @@ def holes(clicks, groups, tables, folder=None):
         rows = []
         for (tag, k), w in found.items():
             (when, z), last, back = clicks[tag], w.end[k], w.start[k + 1]
-            depth = z[np.searchsorted(when, back)]
             top = at_surface(*records[tag], last, back) if tag in records else None
-            rows.append((back - last < (w.last_depth[k] + depth) / 1.5, depth > 400, tag in records, (top[0] - last) / 60 if top else np.nan))
-        short, deep, known, up = np.array(rows).T
-        print(f"  {len(rows)} {name}: {short.sum():.0f} too short to surface and return at 1.5 m/s, "
-              f"{deep.sum():.0f} with the next click deeper than 400 m")
+            rows.append((back - last < (w.last_depth[k] + z[np.searchsorted(when, back)]) / 1.5, tag in records, (top[0] - last) / 60 if top else np.nan))
+        short, known, up = np.array(rows).T
+        print(f"  {len(rows)} {name}: {short.sum():.0f} too short to surface and return at 1.5 m/s")
         if folder:
-            print(f"    {known.sum():.0f} have a depth record: above 5 m before the next click in {np.isfinite(up).sum()}, {np.nanmin(up):.1f} to "
-                  f"{np.nanmax(up):.1f} min after the last one. Of those with the deep click {known @ deep:.0f}, above 5 m in {np.isfinite(up) @ deep:.0f}")
+            print(f"    {known.sum():.0f} have a depth record: above 5 m before the next click in {np.isfinite(up).sum()}, "
+                  f"{np.nanmin(up):.1f} to {np.nanmax(up):.1f} min after the last one")
 
 
 def main():
     clicks, chosen = cs.read(sys.argv[1]), sys.argv[2:]
     folder = chosen.pop() if chosen and Path(chosen[-1]).is_dir() else None
     ready = build(clicks)
-    for name, f, given in (("dealt", dealt, ready), ("own", own, ready), ("lead", lead, ready), ("power", power, ready),
-                           ("moved", clocks, ready[2:]), ("events", events, ready[2:]),
-                           ("settings", settings, (clicks,)), ("twice", twice, (clicks,)), ("holes", holes, (clicks, *ready[2:], folder))):
+    parts = {"dealt": (dealt, ready), "own": (own, ready), "lead": (lead, ready), "power": (power, ready),
+             "moved": (clocks, ready[2:]), "events": (events, ready[2:]),
+             "settings": (settings, (clicks,)), "twice": (twice, (clicks,)), "holes": (holes, (clicks, *ready[2:], folder))}
+    assert set(chosen) <= parts.keys(), f"neither a part nor a folder: {chosen}"
+    for name, (f, given) in parts.items():
         if not chosen or name in chosen:
             f(*given)
 

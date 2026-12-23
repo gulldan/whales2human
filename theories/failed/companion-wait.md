@@ -75,7 +75,7 @@ Minutes by which stays are longer (+) or shorter (−), their 95% range and both
 - **With the timing alike nothing can be told.** *Alike* means that in both stays the nearest coming up of a companion was equally far away and on the same side, within five minutes.
   Only 28 of 164 pairs pass, and they disagree: 21 from 2015-03-19 give −1.5 minutes (−4.2 to +1.2), the other seven +1.4 (−1.1 to +3.8). Nor need that companion be the one that clicked.
   Until 2026-12-23 our program [did not check the side](https://github.com/DenisSergeevitch/whales2human/pull/1326#discussion_r5019804332). With the check the pairs and their share are the same.
-  Only what chance gives moved, and our estimate with it. It was +0.2 minutes (−2.0 to +1.5, p = .86 and .79) and, filled in, 0.0 (−2.0 to +2.7, p = .95 and .83).
+  Only the result expected by chance changed, and our estimate with it. Before, it was +0.2 minutes (−2.0 to +1.5, p = .86 and .79) and, filled in, 0.0 (−2.0 to +2.7, p = .95 and .83).
   Our first version of this row was unfair. All stays 5 to 15 minutes from a companion's gave −0.3 minutes (−1.8 to +0.8), and +0.8 on seven pairs with depth for both whales.
   But there the clicking companion came up *after* the whale in 23 of 27 stays, the silent one in 3 of 23.
 - **Company may make a stay longer. That is not shown either.** The last row fails once the lists are filled in. With three minutes instead of five it fails as scored (p = .17 and .02) and just passes filled in (.050 and .034), with ten nothing is left.

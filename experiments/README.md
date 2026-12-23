@@ -12905,8 +12905,9 @@ Expect 37 B pairs, 17 matched A prefixes and 16 full recoveries. The first log l
 [T-1229](../theories/current/companion-stop.md) · [plan and definitions](companion-stop/plan.md) ·
 [expected output](companion-stop/output.txt). Input: `clall.txt` of
 [S429C](../SOURCES.md#s429c-click-times-of-tagged-sperm-whales) (417 MB), linked under Related Files in the
-supplement and saved as `$D/S429C/clall.txt`. Every script checks its SHA-256. The last check also reads the 23 depth files of the
-[next section](#waiting-for-a-companion), which shows how to put them into a folder. Without the folder it leaves out two lines. No manual steps.
+supplement and saved as `$D/S429C/clall.txt`. Every script checks its SHA-256. The last check also reads 23 depth files of
+[S06](../SOURCES.md#s06-depth-and-posture). Put them into `$D/S06-23` first, with the second and third lines of the [next section](#waiting-for-a-companion).
+Or leave that folder out of the command, then two lines of the output are missing. No manual steps.
 
 ```sh
 D="$HOME/whales2human-inputs"
