@@ -88,7 +88,7 @@ measured clocks: 23 of 43 ended sooner than forecast, median -0.7 min
 dates D3 did not score: 13 of 20 ended sooner than forecast, median -0.7 min
 rule: p at most .05 True, dates outside D3 sooner True, dives apart sooner with p at most .10 True, sooner without any one date True,
 
-$ checks.py clall.txt
+$ checks.py clall.txt S06
 each whale's own dives in random order on its true dive starts, each ending 8 min or more before the next, so that nobody can respond
   measured clocks         all                        7 dates  true -1.04  dealt -0.32  effect -0.72  p 0.124
   measured clocks         dives begun 3+ min apart   6 dates  true -1.10  dealt -0.26  effect -0.83  p 0.171
@@ -162,7 +162,7 @@ same whale, same minute: the dive with the stop against its other dives still go
     both sets                 under 3 min apart        8 dates 14 cases  effect -0.43  p 0.378
     both sets                 3 to 15 min apart        9 dates 16 cases  effect -4.18  p 0.002
     both sets                 15+ min apart            7 dates 22 cases  effect +0.46  p 0.682
-listeners whose dive is the shortest of all their dives that lasted to that minute (two or more), one draw for each dive
+listeners whose dive is the shortest of their dives still going (two or more), one draw for each dive
   measured clocks         all                        13 of 40, expected 10.0, p 0.181
   measured clocks         dives begun 3+ min apart   11 of 28, expected 6.8, p 0.056
   measured clocks           under 3 min apart        2 of 12, expected 3.2, p 0.888
@@ -178,6 +178,22 @@ listeners whose dive is the shortest of all their dives that lasted to that minu
   both sets                 under 3 min apart        2 of 14, expected 3.6, p 0.915
   both sets                 3 to 15 min apart        8 of 16, expected 3.2, p 0.006
   both sets                 15+ min apart            4 of 22, expected 4.8, p 0.734
+listeners whose dive is the shortest of their dives still going (two or more), one draw for each dive, dives that cannot be a case included
+  measured clocks         all                        11 of 40, expected 9.3, p 0.323
+  measured clocks         dives begun 3+ min apart   10 of 28, expected 6.3, p 0.089
+  measured clocks           under 3 min apart        1 of 12, expected 3.0, p 0.975
+  measured clocks           3 to 15 min apart        6 of 12, expected 2.5, p 0.036
+  measured clocks           15+ min apart            4 of 16, expected 3.8, p 0.549
+  dates D3 did not score  all                        2 of 18, expected 2.8, p 0.774
+  dates D3 did not score  dives begun 3+ min apart   2 of 13, expected 1.9, p 0.558
+  dates D3 did not score    under 3 min apart        0 of 5, expected 0.9, p 1.000
+  dates D3 did not score    3 to 15 min apart        2 of 7, expected 1.2, p 0.355
+  dates D3 did not score    15+ min apart            0 of 6, expected 0.7, p 1.000
+  both sets               all                        12 of 52, expected 10.8, p 0.398
+  both sets               dives begun 3+ min apart   11 of 38, expected 7.5, p 0.122
+  both sets                 under 3 min apart        1 of 14, expected 3.3, p 0.982
+  both sets                 3 to 15 min apart        7 of 16, expected 3.0, p 0.027
+  both sets                 15+ min apart            4 of 22, expected 4.5, p 0.683
 listeners that end within 130 s, against the lengths of their other dives (three or more still going)
   measured clocks         3 of 36, expected 4.6
   dates D3 did not score  0 of 18, expected 1.5
@@ -187,7 +203,7 @@ a lead: dives begun 3 to 15 min apart, measured clocks, every date with a case
   shuffled dives, dives begun 3+ min apart  30 cases  effect -1.58  p 0.041
   shuffled dives, under 3 min apart         13 cases  effect -0.40  p 0.367
   shuffled dives, 3 to 15 min apart         13 cases  effect -3.40  p 0.018
-    new dates to find it in four tests of five at p .05: 10, or 42 if it is half as strong
+    new dates to find it in four tests of five at p .05: 11, or 42 if it is half as strong
   shuffled dives, 15+ min apart             17 cases  effect -0.37  p 0.370
   shuffled dives, the best of the last three splits is as strong in 8.5% of worlds
   own other dives, without one date: effect -7.7 to -4.0, p 0.000 to 0.007
@@ -260,8 +276,11 @@ runs of four gaps between usual clicks on both tags to 2 ms: most at one delay (
   sw02_254b and c: 4 at -85.5 s
   pm10_222a and b: 3 at -57.8 s
   pm10_228a and b: 4 at -42.9 s
-could a companion's stop be a hole in the marking? a whale that surfaced needs time to go up and come back
-  38 stops: 0 too short to surface and return at 1.5 m/s, 3 with the next click deeper than 400 m
+could a silence be a hole in the marking? a whale that surfaced needs time to go up and come back
+  38 stops of a companion: 0 too short to surface and return at 1.5 m/s, 3 with the next click deeper than 400 m
+    20 have a depth record: above 5 m before the next click in 20, 5.0 to 7.3 min after the last one. Of those with the deep click 3, above 5 m in 3
+  40 ends of a listener: 0 too short to surface and return at 1.5 m/s, 2 with the next click deeper than 400 m
+    18 have a depth record: above 5 m before the next click in 18, 5.4 to 7.2 min after the last one. Of those with the deep click 1, above 5 m in 1
 
 $ recount.py clall.txt
 1. Reference: 44 whales, 314 dives
