@@ -5,7 +5,7 @@
   score.py CLALL --power      planted turn-taking after the companion's record was moved
   score.py CLALL --score      the one planned score
 CLALL is clall.txt, kept outside the repository. Its digest is checked by ../companion-stop/companion_stop.py, whose
-clocks, dives and rule for shared clicks (@gulldan, #1229) are used here unchanged.
+clocks, dives and rule for shared clicks (@Danikanik, #1229) are used here unchanged.
 """
 import math, os, sys
 from itertools import combinations
